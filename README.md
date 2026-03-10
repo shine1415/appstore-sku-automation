@@ -1,196 +1,292 @@
 # App Store Connect SKU Automation
 
-Automate subscription SKUs and offer creation in App Store Connect using the official API.
+Dashboard-first tooling for creating, repairing, and updating App Store Connect subscription SKUs with localized metadata, territory availability, per-country pricing, and introductory offers.
 
-## What this tool covers
+## What It Does
 
-- Subscription group create/reuse.
-- Subscription SKU create/reuse.
-- Subscription localizations (idempotent create).
-- Base pricing setup using subscription price points.
-- Introductory offers (per-territory workflow).
-- Promotional offers.
-- Offer codes (one-time and custom).
-- Win-back offers.
-- Audit mode, dry-run mode, summary reports, rollback option.
-- Server-side promotional signature generation (In-App Purchase key).
+- Creates or reuses subscription groups.
+- Creates new subscription SKUs.
+- Modifies existing subscription SKUs by product ID.
+- Manages localizations for:
+  - `en-US`
+  - `en-GB`
+  - `de-DE`
+  - `it`
+  - `fr-FR`
+- Applies territory availability.
+- Imports full prices and intro prices from CSV.
+- Creates introductory offers in the same workflow.
+- Repairs partially failed runs by retrying only missing territories.
+- Shows live logs, duration, price adjustments, and repair analysis.
 
-## Prerequisites
+## Who This Is For
 
-- Python 3.10+
-- App Store Connect API key with Account Holder/Admin/App Manager role.
-- In-App Purchase key for StoreKit promotional offer signature generation.
+This project is useful if you manage App Store subscriptions across many storefronts and want to avoid doing repetitive setup manually inside App Store Connect.
 
-## Setup
+It is especially useful for:
+
+- large country rollouts
+- repeated SKU creation
+- price repair after API failures
+- intro-offer setup across many territories
+
+## Stack
+
+- `Python`
+- `Streamlit`
+- Apple `App Store Connect API`
+- JWT auth with `.p8` API keys
+
+## Current Scope
+
+The main maintained workflow is the Streamlit dashboard in `dashboard.py`.
+
+The lower-level CLI in `appstore_sku_automation.py` is still available, but the dashboard is the intended entry point for most users.
+
+## Requirements
+
+- Python `3.10+`
+- App Store Connect API key with sufficient permissions
+- downloaded `.p8` private key for that API key
+- App Apple ID for the app you want to manage
+
+## Quickstart
+
+Install dependencies:
 
 ```bash
+cd /path/to/appstore-sku-automation
 pip install -r requirements.txt
-cp config.template.json config.json
 ```
 
-Populate `config.json` or use `.env` with:
+Start the dashboard:
 
-- `ASC_KEY_ID`
-- `ASC_ISSUER_ID`
-- `ASC_PRIVATE_KEY_PATH`
-- `IAP_KEY_ID`
-- `IAP_ISSUER_ID`
-- `IAP_PRIVATE_KEY_PATH`
+```bash
+python3 -m streamlit run dashboard.py
+```
 
-## Local dashboard settings
+Open the local Streamlit URL shown in the terminal.
 
-The Streamlit dashboard keeps local machine-specific values in ignored files so the repo can stay clean:
+## First Run Setup
+
+In `Saved Settings`, enter:
+
+- `ASC Key ID`
+- `ASC Issuer ID`
+- upload your `.p8` file
+- `App ID`
+
+Important:
+
+- `App ID` here means the app's Apple ID in App Store Connect
+- it is not the bundle ID
+
+The dashboard stores local machine-specific settings in ignored files:
 
 - `config.local.json`
 - `dashboard_settings.local.json`
 - `secrets/`
 
-These are created automatically when you save settings in the dashboard.
+These files are meant for local use only and should not be committed.
 
-Safe-to-share defaults:
+## Public vs Local Files
+
+Safe to commit:
 
 - `config.json`
 - `dashboard_settings.json`
 - `config.template.json`
 
-## Input format
+Local-only files:
 
-Use JSON (`example_skus.json`) or CSV.
+- `config.local.json`
+- `dashboard_settings.local.json`
+- `secrets/`
+- `logs/`
 
-For CSV, subscriptions are supported directly; for full offer automation use JSON.
+The dashboard automatically prefers the local files if they exist.
 
-## Usage examples
+## Main Workflows
 
-```bash
-# Validate everything without writing
-python appstore_sku_automation.py --input example_skus.json --dry-run --verbose
+### Create SKU
 
-# Execute writes
-python appstore_sku_automation.py --input example_skus.json --execute
+Use `Create SKU` when the product does not exist yet.
 
-# Only introductory offers
-python appstore_sku_automation.py --input example_skus.json --only introductory --execute
+Typical flow:
 
-# Only promotional offers
-python appstore_sku_automation.py --input example_skus.json --only promotional --execute
+1. Enter subscription group reference name.
+2. Enter product ID.
+3. Fill localizations.
+4. Select countries or choose all countries.
+5. Download the pricing CSV template.
+6. Fill `price`, and optionally `intro_price`.
+7. Upload the CSV.
+8. Run `Dry Run`.
+9. Run `Execute`.
 
-# Only win-back offers
-python appstore_sku_automation.py --input example_skus.json --only win_back --execute
+### Modify SKU
 
-# Territory override rollout
-python appstore_sku_automation.py --input example_skus.json --territories US,GB,DE --execute
+Use `Modify SKU` when the product already exists.
 
-# Rollback created resources if a failure occurs
-python appstore_sku_automation.py --input example_skus.json --execute --rollback-on-failure
+Typical flow:
 
-# Audit current catalog
-python appstore_sku_automation.py --audit --output reports/audit_report.json
+1. Enter product ID.
+2. Click `Load Existing SKU`.
+3. Review repair analysis.
+4. Use one of the preset repair buttons if needed.
+5. Upload the same pricing CSV used for create, or a reduced one.
+6. Run `Execute`.
+
+Modify mode is designed for:
+
+- missing full prices
+- missing intro offers
+- restoring availability
+- metadata updates
+
+## CSV Format
+
+The dashboard generates the CSV template for you.
+
+Columns:
+
+- `region`
+- `territory_code`
+- `territory_name`
+- `currency_hint`
+- `price`
+- `intro_price` when intro offers are enabled
+
+Example:
+
+```csv
+region,territory_code,territory_name,currency_hint,price,intro_price
+Europe,AUT,Austria,EUR,9.99,4.99
+The United States and Canada,USA,United States,USD,9.99,4.99
+The United States and Canada,CAN,Canada,CAD,12.99,6.49
+Europe,DEU,Germany,EUR,9.99,4.99
 ```
 
-## Offer types and when to use
+Rules:
 
-1. Introductory offer
-- Target: new subscribers.
-- Eligibility: never consumed intro in the subscription group lifetime.
-- Best for: acquisition.
+- Use the dashboard-generated template.
+- Keep `territory_code` unchanged.
+- Use `.` as the decimal separator.
+- Do not include currency symbols.
+- In modify mode, you can upload the full create CSV; the dashboard filters it down to the selected repair territories.
 
-2. Promotional offer
-- Target: existing/lapsed users.
-- Eligibility: you control business logic in your app/backend.
-- Best for: retention, reactivation, crossgrades.
+## Austria Anchor Autofill
 
-3. Offer codes
-- Target: campaign audiences.
-- Eligibility: redemption rules defined by configuration and distribution strategy.
-- Best for: influencers, partnerships, paid campaigns.
+If `Autofill any missing countries from Austria's Apple-matched price tier` is enabled:
 
-4. Win-back offer (iOS 18+)
-- Target: churned users.
-- Eligibility: Apple-verified lapsed-user criteria.
-- Best for: automated churn reactivation.
+- missing full prices can be inferred from the Austria anchor full price
+- missing intro prices can be inferred from the Austria anchor intro price
 
-Decision diagram: see `OFFER_TYPE_FLOWCHART.md`.
+This does not use raw FX conversion. It maps to Apple-supported price points.
 
-## Important Apple behaviors
+## Repair Analysis
 
-- Introductory offers: cannot be fully edited after creation; recreate if needed.
-- Promotional offers: only price is generally editable; other core fields may require recreation.
-- Introductory offer setup can require per-territory operations.
-- Price changes can require user consent for significant increases.
-- Offer code cap: 1,000,000 per app per calendar quarter.
-- Win-back offers require iOS 18+ and compatible OS family versions.
+When you load an existing SKU, the dashboard tries to detect:
+
+- enabled territories
+- territories with full prices
+- territories with intro offers
+- missing full-price territories
+- missing intro-offer territories
+
+It also provides one-click selectors for:
+
+- missing full prices
+- missing intro offers
+- any missing territories
+
+## Localizations
+
+The dashboard currently supports these locales:
+
+- `en-US`
+- `en-GB`
+- `de-DE`
+- `it`
+- `fr-FR`
+
+The fields are prefilled with default marketing copy and the UI enforces:
+
+- display name max length: `35`
+- description max length: `55`
+
+## CLI Usage
+
+The lower-level CLI is still available for JSON-based runs.
+
+Example:
+
+```bash
+python appstore_sku_automation.py --input example_skus.json --dry-run --verbose
+python appstore_sku_automation.py --input example_skus.json --execute
+```
+
+Use `example_skus.json` as a starting point.
+
+## Known Limitations
+
+- App Store Connect can be slow and rate-limited.
+- Freshly created subscriptions can take time before pricing is fully ready.
+- Large all-country runs can still take several minutes.
+- Review screenshot upload is not implemented.
+- Intro offers cannot overlap existing intro offers for the same territory and date range.
+- Some Apple API errors are vague or server-side and may require retries.
 
 ## Troubleshooting
 
-1. `401/403 authentication failures`
-- Confirm key IDs, issuer ID, and key file path.
-- Confirm role permissions in App Store Connect.
-- Ensure `.p8` key matches the configured key ID.
+### Authentication errors
 
-2. `Duplicate product ID / identifier`
-- Use unique IDs.
-- Re-run safely with idempotency (existing resources are reused where possible).
+Check:
 
-3. `Invalid price point`
-- Fetch territory price points and map to valid values.
-- Verify territory code normalization (`US` -> `USA`, etc.).
+- key ID
+- issuer ID
+- `.p8` path
+- App Store Connect role permissions
 
-4. `Rate limits / slow calls`
-- Use `--only` to split workflows.
-- Run high-cardinality territory operations separately.
-- Keep `--verbose` off unless debugging.
+### Price rejected
 
-5. `Introductory offer conflict`
-- Check existing intro offers in subscription group.
-- Avoid overlapping effective windows for the same targeting intent.
+The dashboard now:
 
-## Performance tips
+- normalizes common numeric formats
+- snaps unsupported manual values to the nearest Apple-allowed price point
 
-- Use `--only` to isolate expensive operations.
-- Use `--territories` to roll out in phases.
-- Prefer dry-run first for large batches.
-- Keep input grouped by subscription tier to reduce lookup overhead.
+If a territory still fails, retry it in `Modify SKU`.
 
-## Territory codes
+### Rate limits or very slow runs
 
-- Input accepts common ISO-2 codes (`US`, `GB`, `DE`, etc.) and normalizes known ones to API-friendly format.
-- Use `ALL` to fetch all available territories from App Store Connect.
+Current mitigations include:
 
-## Compliance and audit output
+- request retries
+- paginated read pacing
+- per-territory pacing
+- retry logic for some pricing-state failures
 
-- Run logs are in `logs/`.
-- Summary/audit reports are in `reports/`.
-- Report contains created IDs, counts, failures, and suggestions.
+But large runs can still be slow because of Apple.
 
-## App Review notes
+### Partial completion
 
-If `submit_for_review` is enabled per subscription, the script creates subscription submissions after creation.
+If a create run only partially succeeds:
 
-## In-App Purchase key guide
+1. do not create the SKU again
+2. load it in `Modify SKU`
+3. use the repair analysis
+4. repair only the missing territories
 
-See `IAP_KEY_SETUP.md` for promotional signature setup and generation.
+## Repo Contents
 
-## Dashboard mode
+- `dashboard.py`: Streamlit UI
+- `appstore_sku_automation.py`: API automation engine
+- `territory_metadata.py`: territory names and regions
+- `config.template.json`: safe config template
+- `example_skus.json`: CLI example input
+- `IAP_KEY_SETUP.md`: StoreKit key notes
+- `OFFER_TYPE_FLOWCHART.md`: offer-type decision aid
 
-Use Streamlit to create or modify subscription SKUs with a local UI:
+## Contributing
 
-```bash
-pip install -r requirements.txt
-python3 -m streamlit run dashboard.py
-```
-
-Dashboard features:
-
-- Save App Store Connect credentials locally once.
-- Create new subscription SKUs.
-- Modify or repair existing SKUs by product ID.
-- Manage territory availability.
-- Import per-country pricing from CSV.
-- Create introductory offers in the same workflow.
-- View live logs, timing, price adjustments, and repair analysis.
-
-Notes:
-
-- The dashboard writes local machine-specific settings to ignored `*.local.json` files.
-- Review screenshot upload is not implemented.
-- Large territory runs can still be slow because of App Store Connect rate limits and pricing propagation delays.
+If you adapt this for your own team, review the Apple API behavior carefully before relying on any large production rollout. App Store Connect can be inconsistent across pricing, intro offers, and availability propagation.
