@@ -1,6 +1,25 @@
 # App Store Connect SKU Automation
 
+![Dashboard Screenshot](assets/dashboard-screenshot.png)
+
 Dashboard-first tooling for creating, repairing, and updating App Store Connect subscription SKUs with localized metadata, territory availability, per-country pricing, and introductory offers.
+
+## Recommended Workflow
+
+For most users, the safest workflow is:
+
+1. Save your App Store Connect credentials in the dashboard once.
+2. Use `Create SKU` for a brand-new product ID.
+3. Run `Dry Run` first.
+4. Run `Execute`.
+5. If Apple only partially completes the run, switch to `Modify SKU`.
+6. Click `Load Existing SKU`.
+7. Use the repair analysis and repair only missing territories.
+
+Practical rule:
+
+- use `Create SKU` once per new product
+- use `Modify SKU` for retries, repairs, availability fixes, or metadata changes
 
 ## What It Does
 
@@ -276,6 +295,39 @@ If a create run only partially succeeds:
 2. load it in `Modify SKU`
 3. use the repair analysis
 4. repair only the missing territories
+
+## FAQ
+
+### Why does `Create SKU` sometimes fail on pricing for many countries?
+
+Apple can take time to make a newly created subscription fully ready for territory pricing. Even if the SKU exists, some country price writes may temporarily fail right after creation.
+
+Use this approach:
+
+1. let the run finish
+2. do not create the same SKU again
+3. load it in `Modify SKU`
+4. repair only the missing territories
+
+### Why does `Modify SKU` show an intro-offer error even though the territory looks correct?
+
+If an intro offer already exists for a territory, Apple can reject a new one with an overlap error. This usually means the intro offer is already there and does not need to be recreated.
+
+### Why are some manual prices adjusted?
+
+Because Apple only allows specific price points per territory. The dashboard snaps unsupported manual values to the nearest Apple-allowed value and shows the adjustment in the report.
+
+### Why are large runs slow?
+
+Because App Store Connect pricing is territory-heavy, rate-limited, and sometimes slow to propagate. Large runs across many storefronts can still take several minutes even when the automation is working correctly.
+
+### What should I do if the dashboard stops but App Store Connect keeps changing?
+
+That was caused by an older subprocess-handling issue. The dashboard now tries to terminate the worker process cleanly if the run is interrupted. If a run was already in flight, wait for the App Store Connect state to settle before starting another run for the same SKU.
+
+### Can I reuse the same CSV in `Modify SKU`?
+
+Yes. You can upload the same full CSV used during `Create SKU`. In modify mode, the dashboard filters it down to the selected repair territories.
 
 ## Repo Contents
 
