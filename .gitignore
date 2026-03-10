@@ -1,0 +1,11 @@
+.env
+config.json
+config.local.json
+dashboard_settings.json
+dashboard_settings.local.json
+*.p8
+secrets/
+logs/
+reports/
+__pycache__/
+*.pyc

@@ -1,0 +1,161 @@
+{
+  "app_id": "123456789",
+  "subscription_group": {
+    "name": "dua_premium",
+    "display_name": "dua Premium Subscriptions"
+  },
+  "subscriptions": [
+    {
+      "product_id": "com.dua.premium.1week",
+      "name": "Premium - 1 Week",
+      "description": "Access all premium features",
+      "duration": "ONE_WEEK",
+      "base_price_usd": 9.99,
+      "submit_for_review": false,
+      "localizations": {
+        "en-US": {
+          "name": "Premium - 1 Week",
+          "description": "Access all premium features"
+        },
+        "sq": {
+          "name": "Premium - 1 Jave",
+          "description": "Qasje ne te gjitha vecorite premium"
+        },
+        "de-DE": {
+          "name": "Premium - 1 Woche",
+          "description": "Zugriff auf alle Premium-Funktionen"
+        },
+        "fr-FR": {
+          "name": "Premium - 1 semaine",
+          "description": "Acces a toutes les fonctionnalites premium"
+        },
+        "it": {
+          "name": "Premium - 1 settimana",
+          "description": "Accesso a tutte le funzionalita premium"
+        },
+        "el": {
+          "name": "Premium - 1 evdomada",
+          "description": "Prosvasi se ola ta premium charaktiristika"
+        },
+        "tr": {
+          "name": "Premium - 1 Hafta",
+          "description": "Tum premium ozelliklere erisim"
+        }
+      }
+    },
+    {
+      "product_id": "com.dua.premium.1month",
+      "name": "Premium - 1 Month",
+      "description": "Access all premium features",
+      "duration": "ONE_MONTH",
+      "base_price_usd": 19.99,
+      "localizations": {
+        "en-US": {
+          "name": "Premium - 1 Month",
+          "description": "Access all premium features"
+        },
+        "sq": {
+          "name": "Premium - 1 Muaj",
+          "description": "Qasje ne te gjitha vecorite premium"
+        },
+        "de-DE": {
+          "name": "Premium - 1 Monat",
+          "description": "Zugriff auf alle Premium-Funktionen"
+        },
+        "fr-FR": {
+          "name": "Premium - 1 mois",
+          "description": "Acces a toutes les fonctionnalites premium"
+        },
+        "it": {
+          "name": "Premium - 1 mese",
+          "description": "Accesso a tutte le funzionalita premium"
+        },
+        "el": {
+          "name": "Premium - 1 minas",
+          "description": "Prosvasi se ola ta premium charaktiristika"
+        },
+        "tr": {
+          "name": "Premium - 1 Ay",
+          "description": "Tum premium ozelliklere erisim"
+        }
+      }
+    }
+  ],
+  "introductory_offers": [
+    {
+      "subscription_product_id": "com.dua.premium.1month",
+      "offer_type": "FREE_TRIAL",
+      "duration_periods": 1,
+      "duration_unit": "WEEK",
+      "start_date": "2026-03-15",
+      "end_date": "2026-12-31",
+      "territories": [
+        "US",
+        "GB",
+        "AL"
+      ]
+    }
+  ],
+  "promotional_offers": [
+    {
+      "subscription_product_id": "com.dua.premium.1month",
+      "reference_name": "Reactivation Monthly 50 Percent Off",
+      "offer_identifier": "REACTIVATE_MONTHLY_50",
+      "offer_type": "PAY_AS_YOU_GO",
+      "discount_type": "PERCENTAGE",
+      "discount_value": 50,
+      "duration_periods": 1,
+      "duration_unit": "MONTH",
+      "territories": [
+        "ALL"
+      ]
+    }
+  ],
+  "offer_codes": [
+    {
+      "subscription_product_id": "com.dua.premium.1month",
+      "reference_name": "Influencer Campaign Q2",
+      "offer_identifier": "INFLUENCER_Q2_50",
+      "code_type": "CUSTOM",
+      "custom_codes": [
+        "SPRING2026",
+        "WELCOME50"
+      ],
+      "offer_type": "PAY_UP_FRONT",
+      "discount_type": "PERCENTAGE",
+      "discount_value": 50,
+      "duration_periods": 3,
+      "duration_unit": "MONTH",
+      "auto_renewal_enabled": true,
+      "stack_with_intro_offer": false,
+      "max_redemptions": 10000
+    }
+  ],
+  "win_back_offers": [
+    {
+      "subscription_product_id": "com.dua.premium.1month",
+      "reference_name": "Win Back Monthly 3 Months Free",
+      "offer_identifier": "WINBACK_3M_FREE",
+      "offer_type": "FREE_TRIAL",
+      "duration_periods": 3,
+      "duration_unit": "MONTH",
+      "priority": "HIGH",
+      "eligibility": {
+        "days_since_cancellation_min": 30,
+        "days_since_cancellation_max": 365,
+        "wait_between_offers_days": 90,
+        "min_subscription_duration_days": 7
+      },
+      "placement": {
+        "app_store_enabled": true,
+        "streamlined_purchasing": true
+      },
+      "territories": [
+        "US",
+        "GB",
+        "DE",
+        "FR"
+      ]
+    }
+  ]
+}

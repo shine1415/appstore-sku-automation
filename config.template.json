@@ -1,0 +1,17 @@
+{
+  "app_store_connect": {
+    "key_id": "T935RSN35S",
+    "issuer_id": "c63bf71b-bd7a-42c4-907f-d6f0884ad9fe",
+    "private_key_path": "./AuthKey_XXXXXXXXXX.p8"
+  },
+  "in_app_purchase": {
+    "key_id": "YOUR_IAP_KEY_ID",
+    "issuer_id": "YOUR_IAP_ISSUER_ID",
+    "private_key_path": "./SubscriptionKey_XXXXXXXXXX.p8"
+  },
+  "defaults": {
+    "request_timeout_seconds": 60,
+    "max_retries": 5,
+    "log_level": "INFO"
+  }
+}

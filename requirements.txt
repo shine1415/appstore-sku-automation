@@ -1,0 +1,5 @@
+requests>=2.32.0
+PyJWT[crypto]>=2.9.0
+python-dotenv>=1.0.1
+pandas>=2.2.2
+streamlit>=1.44.0
