@@ -331,6 +331,7 @@ Yes. You can upload the same full CSV used during `Create SKU`. In modify mode, 
 
 ## Repo Contents
 
+- `AGENTS.md`: Codex-focused repo guide for contributors using Codex
 - `dashboard.py`: Streamlit UI
 - `appstore_sku_automation.py`: API automation engine
 - `territory_metadata.py`: territory names and regions
@@ -342,3 +343,12 @@ Yes. You can upload the same full CSV used during `Create SKU`. In modify mode, 
 ## Contributing
 
 If you adapt this for your own team, review the Apple API behavior carefully before relying on any large production rollout. App Store Connect can be inconsistent across pricing, intro offers, and availability propagation.
+
+## Using With Codex
+
+If you open this repository in Codex, start with `AGENTS.md`. It explains:
+
+- the intended dashboard-first workflow
+- which local files are sensitive
+- how pricing and repair flows are supposed to behave
+- what to validate after making changes
